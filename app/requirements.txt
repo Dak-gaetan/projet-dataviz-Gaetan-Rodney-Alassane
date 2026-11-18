@@ -1,5 +1,5 @@
-streamlit
+streamlit>=1.50,<2
 pandas
-plotly
+plotly>=6,<7
 sqlalchemy
 psycopg2-binary
