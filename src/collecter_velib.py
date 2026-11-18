@@ -16,6 +16,9 @@ Variables d'environnement (voir .env.example) :
     DATA_DIR             dossier de données (défaut data)
 """
 import argparse
+import csv
+import gzip
+import io
 import os
 import time
 from datetime import datetime, timezone
@@ -41,10 +44,13 @@ def telecharger() -> bytes:
             r = requests.get(url, timeout=60)
             r.raise_for_status()
             contenu = r.content
-            if len(contenu) < MIN_OCTETS or contenu.lstrip().startswith(b"<"):
+            if contenu.startswith(b"\x1f\x8b"):
+                contenu = gzip.decompress(contenu)
+            en_tete = contenu.decode("utf-8-sig").splitlines()[0] if len(contenu) >= MIN_OCTETS else ""
+            if not en_tete.lower().startswith(("identifiant station", "stationcode", '"identifiant station"')):
                 raise ValueError(f"réponse inattendue ({len(contenu)} octets, pas un CSV)")
             return contenu
-        except (requests.RequestException, ValueError) as e:
+        except (requests.RequestException, ValueError, OSError, EOFError) as e:
             derniere_erreur = e
     raise RuntimeError(f"toutes les URL ont échoué : {derniere_erreur}")
 
@@ -57,7 +63,10 @@ def instantane() -> int:
     tmp = fichier.with_suffix(".tmp")
     tmp.write_bytes(contenu)
     tmp.replace(fichier)  # écriture atomique
-    return max(contenu.count(b"\n") - 1, 0)
+    texte = io.StringIO(contenu.decode("utf-8-sig"))
+    dialecte = csv.Sniffer().sniff(texte.readline(), delimiters=";,")
+    texte.seek(0)
+    return sum(1 for _ in csv.reader(texte, dialecte)) - 1
 
 
 def main() -> None:
@@ -86,6 +95,8 @@ def main() -> None:
         except Exception as e:  # on ne s'arrête jamais sur une erreur réseau
             erreurs_consecutives += 1
             print(f"[{datetime.now():%H:%M:%S}] erreur ({erreurs_consecutives}) : {e}")
+            if args.once:
+                raise
 
         if args.once:
             return

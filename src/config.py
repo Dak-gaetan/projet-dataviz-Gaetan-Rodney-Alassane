@@ -41,8 +41,17 @@ PG_DB = os.getenv("POSTGRES_DB", "velib_gold")
 PG_USER = os.getenv("POSTGRES_USER", "velib")
 PG_PASSWORD = os.getenv("POSTGRES_PASSWORD", "velib")
 PG_JDBC_URL = f"jdbc:postgresql://{PG_HOST}:{PG_PORT}/{PG_DB}"
-PG_SQLALCHEMY_URL = f"postgresql+psycopg2://{PG_USER}:{PG_PASSWORD}@{PG_HOST}:{PG_PORT}/{PG_DB}"
+
+
+def moteur_postgres():
+    from sqlalchemy import URL, create_engine
+
+    return create_engine(
+        URL.create("postgresql+psycopg2", PG_USER, PG_PASSWORD, PG_HOST, int(PG_PORT), PG_DB),
+        connect_args={"connect_timeout": 5},
+    )
 
 # --- Données locales (collectées par src/collecter_velib.py) ---
 _data = Path(os.getenv("DATA_DIR", "data"))
 DATA_DIR = _data if _data.is_absolute() else RACINE / _data
+SOURCE_VELIB = os.getenv("SOURCE_VELIB", "auto")

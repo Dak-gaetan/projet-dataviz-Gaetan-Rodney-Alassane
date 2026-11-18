@@ -1,8 +1,12 @@
-FROM python:3.12-slim
+FROM python:3.12-bookworm
 
-RUN pip install --no-cache-dir requests
-WORKDIR /app
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-17-jre-headless \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
 ENV PYTHONUNBUFFERED=1
-
-# Le code (src/) et les données (data/) sont montés depuis le dépôt par docker-compose
-CMD ["python", "src/collecter_velib.py"]
+WORKDIR /home/jovyan/work
+EXPOSE 8888 4040
+CMD ["jupyter", "lab", "--ip=0.0.0.0", "--no-browser", "--allow-root"]

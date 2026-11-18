@@ -15,13 +15,18 @@ echo "== Configuration =="
 [ -f .env ] && ok ".env présent" || ko ".env manquant (cp .env.example .env)"
 
 echo "== Services =="
-for c in velib-rustfs velib-postgres velib-jupyter velib-dashboard; do
+for c in velib-rustfs velib-postgres velib-dashboard; do
   state=$(docker inspect -f '{{.State.Status}}' "$c" 2>/dev/null)
   [ "$state" = "running" ] && ok "$c" || ko "$c ($state)"
 done
 
 echo "== Données =="
-n=$(ls data/velib_status 2>/dev/null | wc -l)
-[ "$n" -gt 0 ] && ok "$n instantané(s) dans data/velib_status" || ko "aucune donnée (scripts/telecharger_donnees.sh)"
+if [ -s data/archives/202609-velib-stats.parquet ] && [ -s data/stations/communes.csv ]; then
+  ok "archive CityBikes et référentiel disponibles"
+elif compgen -G 'data/velib_status/velib_*.csv' >/dev/null; then
+  ok "collecte CSV disponible"
+else
+  ko "aucune donnée : python scripts/telecharger_donnees.py"
+fi
 
 exit $FAIL

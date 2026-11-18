@@ -79,6 +79,8 @@ services:
       - ./src:/home/jovyan/work/src
       - ./ontologie:/home/jovyan/work/ontologie
       - ./data:/home/jovyan/work/data
+      - ./app:/home/jovyan/work/app:ro
+      - ./docker-compose.yml:/home/jovyan/work/docker-compose.yml:ro
     working_dir: /home/jovyan/work
     restart: unless-stopped
 

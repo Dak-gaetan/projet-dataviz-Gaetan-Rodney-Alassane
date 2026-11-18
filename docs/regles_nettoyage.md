@@ -1,5 +1,8 @@
 # Règles de nettoyage (couche silver)
 
+## Collecte de l’équipe du 9 au 15 novembre 2026
+
+Bilan de l’exécution de référence, issu du notebook 02 avant l’ajout de l’archive.
 Bronze : 4 849 004 lignes | Silver : 4 567 463 lignes | retirées : 281 541
 
 | # | Règle | Justification | Lignes retirées |
@@ -13,3 +16,8 @@ Bronze : 4 849 004 lignes | Silver : 4 567 463 lignes | retirées : 281 541
 | 7 | Coordonnées manquantes ou hors Île-de-France | Sans coordonnées plausibles, la station ne peut pas être placée sur une carte. | 0 |
 | 8 | Donnée non actualisée depuis plus de 6 h | Une station qui ne remonte plus d'information donne un état figé, pas la réalité. | 41 250 |
 | 9 | Doublons (station, instantané) | Une même station ne doit apparaître qu'une fois par instantané. | 0 |
+
+## Nouvelle exécution
+
+Le notebook 02 affiche les compteurs par règle et vérifie que leur somme explique exactement la différence Bronze → Silver.
+La règle « Horodatage manquant » a été ajoutée pour écarter les mesures impossibles à placer dans un créneau. Les résultats se recalculent avec les fichiers analysés, notamment pour l’archive de septembre.
