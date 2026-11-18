@@ -34,3 +34,15 @@
 :horodatage      a owl:DatatypeProperty ; rdfs:domain :Mesure  ; rdfs:range xsd:dateTime .
 :velosDisponibles a owl:DatatypeProperty ; rdfs:domain :Mesure ; rdfs:range xsd:integer .
 :placesDisponibles a owl:DatatypeProperty ; rdfs:domain :Mesure ; rdfs:range xsd:integer .
+
+# Profil agrégé issu de Gold, distinct d’un instantané individuel.
+:ProfilHoraire a owl:Class ;
+    rdfs:label "Profil horaire"@fr ;
+    rdfs:comment "Observations d’une station pour le même jour de semaine et la même heure de Paris."@fr .
+:profilDe a owl:ObjectProperty ; rdfs:domain :ProfilHoraire ; rdfs:range :Station .
+:jourSemaine a owl:DatatypeProperty ; rdfs:domain :ProfilHoraire ; rdfs:range xsd:integer ;
+    rdfs:comment "Jour ISO, de 1 (lundi) à 7 (dimanche)."@fr .
+:heureLocale a owl:DatatypeProperty ; rdfs:domain :ProfilHoraire ; rdfs:range xsd:integer .
+:nbMesures a owl:DatatypeProperty ; rdfs:domain :ProfilHoraire ; rdfs:range xsd:integer .
+:nbPenuries a owl:DatatypeProperty ; rdfs:domain :ProfilHoraire ; rdfs:range xsd:integer .
+:nbSaturations a owl:DatatypeProperty ; rdfs:domain :ProfilHoraire ; rdfs:range xsd:integer .
