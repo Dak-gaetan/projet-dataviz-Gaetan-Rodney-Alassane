@@ -1,19 +1,32 @@
 """Session Spark configurée pour Delta Lake + RustFS (S3A) + PostgreSQL (JDBC)."""
 import os
 import sys
+from pathlib import Path
 
+import pyspark
 from pyspark.sql import SparkSession
 
 import config
 
-PACKAGES = ",".join(
-    [
-        "io.delta:delta-spark_2.12:3.2.1",
-        "org.apache.hadoop:hadoop-aws:3.3.4",
-        "com.amazonaws:aws-java-sdk-bundle:1.12.262",
-        "org.postgresql:postgresql:42.7.4",
-    ]
+AWS_SDK_VERSION = "1.12.262"
+AWS_SDK_ARTIFACT = "com.amazonaws:aws-java-sdk-bundle"
+PACKAGES = (
+    "io.delta:delta-spark_2.12:3.2.1",
+    "org.apache.hadoop:hadoop-aws:3.3.4",
+    "org.postgresql:postgresql:42.7.4",
 )
+
+
+def _configurer_dependances(builder):
+    sdk = Path(pyspark.__file__).with_name("jars") / f"aws-java-sdk-bundle-{AWS_SDK_VERSION}.jar"
+    if sdk.is_file():
+        # L'image Jupyter place le SDK dans le classpath Spark à la construction.
+        # Évite qu'Ivy tente de retélécharger la même dépendance de hadoop-aws.
+        return builder.config("spark.jars.packages", ",".join(PACKAGES)).config(
+            "spark.jars.excludes", AWS_SDK_ARTIFACT
+        )
+    packages = (*PACKAGES, f"{AWS_SDK_ARTIFACT}:{AWS_SDK_VERSION}")
+    return builder.config("spark.jars.packages", ",".join(packages))
 
 
 def get_spark(app_name: str = "velib") -> SparkSession:
@@ -31,12 +44,11 @@ def get_spark(app_name: str = "velib") -> SparkSession:
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
     return (
-        SparkSession.builder.appName(app_name)
+        _configurer_dependances(SparkSession.builder.appName(app_name))
         .master("local[*]")
         .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "4g"))
         .config("spark.sql.shuffle.partitions", "8")
         .config("spark.ui.showConsoleProgress", "false")
-        .config("spark.jars.packages", PACKAGES)
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
         .config("spark.hadoop.fs.s3a.endpoint", config.RUSTFS_ENDPOINT)
