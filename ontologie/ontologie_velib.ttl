@@ -4,33 +4,128 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
-<http://example.org/velib> a owl:Ontology ;
-    rdfs:label "Ontologie Vélib" ;
-    rdfs:comment "Concepts du domaine : stations, disponibilité, zones, instants." .
+# =====================================================================
+# Ontologie Vélib : concepts utiles au responsable de la régulation.
+# Elle décrit ce que contient la couche gold (PostgreSQL) :
+#   gold.station_resume -> Station, Commune, Carreau
+#   gold.station_heure  -> CreneauEnTension (station x type de jour x heure)
+# =====================================================================
 
-# --- Classes ---
-:Station      a owl:Class ; rdfs:label "Station" ; rdfs:comment "Borne Vélib d'un emplacement donné." .
-:Zone         a owl:Class ; rdfs:label "Zone" ; rdfs:comment "Arrondissement ou commune." .
-:Mesure       a owl:Class ; rdfs:label "Mesure de disponibilité" ; rdfs:comment "Instantané de l'état d'une station." .
-:TypeVelo     a owl:Class ; rdfs:label "Type de vélo" .
-:VeloMecanique a owl:Class ; rdfs:subClassOf :TypeVelo .
-:VeloElectrique a owl:Class ; rdfs:subClassOf :TypeVelo .
-:Penurie      a owl:Class ; rdfs:label "Pénurie" ; rdfs:comment "Station sans vélo disponible." .
-:Saturation   a owl:Class ; rdfs:label "Saturation" ; rdfs:comment "Station sans place libre." .
-:Penurie     rdfs:subClassOf :Mesure .
-:Saturation  rdfs:subClassOf :Mesure .
+<http://example.org/velib> a owl:Ontology ;
+    rdfs:label "Ontologie Vélib"@fr ;
+    rdfs:comment "Stations, secteurs géographiques et créneaux horaires en tension (pénurie de vélos ou saturation de places)."@fr .
+
+# --- Classes : stations ---
+:Station a owl:Class ;
+    rdfs:label "Station"@fr ;
+    rdfs:comment "Station Vélib d'un emplacement donné (gold.station_resume)."@fr .
+
+:StationEnService a owl:Class ;
+    rdfs:subClassOf :Station ;
+    rdfs:label "Station en service"@fr ;
+    rdfs:comment "Station qui fonctionne normalement : elle a des vélos à certains moments."@fr .
+
+:StationMorte a owl:Class ;
+    rdfs:subClassOf :Station ;
+    owl:disjointWith :StationEnService ;
+    rdfs:label "Station morte"@fr ;
+    rdfs:comment "Station sans vélo plus de 99 % du temps : probablement en panne alors qu'elle est déclarée en fonctionnement. Exclue des classements."@fr .
+
+# --- Classes : découpage géographique ---
+:Commune a owl:Class ;
+    rdfs:label "Commune"@fr ;
+    rdfs:comment "Commune d'implantation (Paris et communes de banlieue)."@fr .
+
+:Carreau a owl:Class ;
+    rdfs:label "Carreau"@fr ;
+    rdfs:comment "Carré d'environ 1 km de côté (latitude et longitude arrondies au centième de degré). Sert de secteur de proximité : deux stations d'un même carreau sont à quelques minutes l'une de l'autre."@fr .
+
+# --- Classes : temps ---
+:TypeJour a owl:Class ;
+    rdfs:label "Type de jour"@fr ;
+    rdfs:comment "Semaine (lundi à vendredi) ou week-end (samedi et dimanche)."@fr .
+
+:Semaine a :TypeJour ; rdfs:label "semaine"@fr .
+:Weekend a :TypeJour ; rdfs:label "week-end"@fr .
+
+# --- Classes : créneaux en tension ---
+:CreneauEnTension a owl:Class ;
+    rdfs:label "Créneau en tension"@fr ;
+    rdfs:comment "Une station, un type de jour et une heure pour lesquels la tension dépasse un seuil (gold.station_heure)."@fr .
+
+:CreneauPenurie a owl:Class ;
+    rdfs:subClassOf :CreneauEnTension ;
+    rdfs:label "Créneau de pénurie"@fr ;
+    rdfs:comment "Créneau où la station est sans vélo une part importante du temps."@fr .
+
+:CreneauSaturation a owl:Class ;
+    rdfs:subClassOf :CreneauEnTension ;
+    rdfs:label "Créneau de saturation"@fr ;
+    rdfs:comment "Créneau où la station est sans place libre une part importante du temps."@fr .
 
 # --- Propriétés d'objet ---
-:situeDans  a owl:ObjectProperty ; rdfs:domain :Station ; rdfs:range :Zone .
-:concerne   a owl:ObjectProperty ; rdfs:domain :Mesure  ; rdfs:range :Station .
-:proposeType a owl:ObjectProperty ; rdfs:domain :Mesure ; rdfs:range :TypeVelo .
+:situeDans a owl:ObjectProperty ;
+    rdfs:domain :Station ; rdfs:range :Commune ;
+    rdfs:label "située dans"@fr .
 
-# --- Propriétés de données ---
-:stationId       a owl:DatatypeProperty ; rdfs:domain :Station ; rdfs:range xsd:string .
-:nom             a owl:DatatypeProperty ; rdfs:domain :Station ; rdfs:range xsd:string .
-:capacite        a owl:DatatypeProperty ; rdfs:domain :Station ; rdfs:range xsd:integer .
-:latitude        a owl:DatatypeProperty ; rdfs:domain :Station ; rdfs:range xsd:decimal .
-:longitude       a owl:DatatypeProperty ; rdfs:domain :Station ; rdfs:range xsd:decimal .
-:horodatage      a owl:DatatypeProperty ; rdfs:domain :Mesure  ; rdfs:range xsd:dateTime .
-:velosDisponibles a owl:DatatypeProperty ; rdfs:domain :Mesure ; rdfs:range xsd:integer .
-:placesDisponibles a owl:DatatypeProperty ; rdfs:domain :Mesure ; rdfs:range xsd:integer .
+:dansCarreau a owl:ObjectProperty ;
+    rdfs:domain :Station ; rdfs:range :Carreau ;
+    rdfs:label "dans le carreau"@fr .
+
+:concerneStation a owl:ObjectProperty ;
+    rdfs:domain :CreneauEnTension ; rdfs:range :Station ;
+    rdfs:label "concerne la station"@fr .
+
+:typeJour a owl:ObjectProperty ;
+    rdfs:domain :CreneauEnTension ; rdfs:range :TypeJour ;
+    rdfs:label "type de jour"@fr .
+
+# --- Propriétés de données : station ---
+:stationId a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:string ;
+    rdfs:label "identifiant de station"@fr .
+
+:nom a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:string ;
+    rdfs:label "nom de la station"@fr .
+
+:capacite a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:integer ;
+    rdfs:label "capacité (nombre de bornettes)"@fr .
+
+:latitude a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:double ;
+    rdfs:label "latitude"@fr .
+
+:longitude a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:double ;
+    rdfs:label "longitude"@fr .
+
+:nbMesures a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:integer ;
+    rdfs:label "nombre de mesures"@fr ;
+    rdfs:comment "Nombre d'instantanés valides collectés pour la station."@fr .
+
+:tauxPenurie a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:double ;
+    rdfs:label "taux de pénurie"@fr ;
+    rdfs:comment "Part des mesures où la station n'a aucun vélo (entre 0 et 1)."@fr .
+
+:tauxSaturation a owl:DatatypeProperty ;
+    rdfs:domain :Station ; rdfs:range xsd:double ;
+    rdfs:label "taux de saturation"@fr ;
+    rdfs:comment "Part des mesures où la station n'a aucune place libre (entre 0 et 1)."@fr .
+
+# --- Propriétés de données : commune, carreau, créneau ---
+:nomCommune a owl:DatatypeProperty ;
+    rdfs:domain :Commune ; rdfs:range xsd:string ;
+    rdfs:label "nom de la commune"@fr .
+
+:heure a owl:DatatypeProperty ;
+    rdfs:domain :CreneauEnTension ; rdfs:range xsd:integer ;
+    rdfs:label "heure (0 à 23, heure de Paris)"@fr .
+
+:tauxCreneau a owl:DatatypeProperty ;
+    rdfs:domain :CreneauEnTension ; rdfs:range xsd:double ;
+    rdfs:label "taux du créneau"@fr ;
+    rdfs:comment "Taux de pénurie (pour un créneau de pénurie) ou de saturation (pour un créneau de saturation) sur ce créneau."@fr .
