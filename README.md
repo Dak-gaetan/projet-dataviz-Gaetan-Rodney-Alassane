@@ -1,7 +1,15 @@
 # Projet dataviz : Vélib, où et quand manque-t-il des vélos ?
 
 Mastère Big Data & IA, M1, Sup de Vinci, session 2026-2027. Enseignant : M. L. Ndao.
-Auteurs : Gaetan, Rodney, Alassane
+Auteurs : Gaëtan, Rodney, Alassane
+
+### Contributions
+
+| Auteur | Contributions principales |
+|---|---|
+| Gaëtan | Collecte, notebooks bronze / silver / gold, ontologie et requêtes SPARQL, dashboard, notebooks 04 et 05, documentation |
+| Rodney | Pipeline reproductible et script de téléchargement vérifié, requêtes SPARQL pour les tournées (branche `rodney/velib-finalisation`) |
+| Alassane | Fiches KPI (`docs/kpi.md`), repère de l'heure de pic et export CSV de la tournée dans le dashboard, relecture du README |
 
 ## 1. Jeu de données
 
