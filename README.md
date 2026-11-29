@@ -57,8 +57,8 @@ Ressources conseillées : **8 Go de RAM** minimum et **10 Go d'espace libre** (D
 ### Étape 1 : récupérer le dépôt et la configuration
 
 ```bash
-git clone <url-du-depot>
-cd <dossier-du-depot>
+git clone https://github.com/Dak-gaetan/projet-dataviz-Gaetan-Rodney-Alassane.git
+cd projet-dataviz-Gaetan-Rodney-Alassane
 ```
 
 Créer le fichier `.env` (il n'est pas versionné, il contient les identifiants locaux) :
