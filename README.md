@@ -198,7 +198,7 @@ docker compose down -v     # arrête ET supprime les volumes (lake et PostgreSQL
   Arcueil (58 % du temps), Raspail - Bac (52 %), Rougemont - Poissonnière (42 %), Haxo - Darcy (38 %).
 - **Point d'attention** : une station peut être à la fois sans vélo et sans borne libre (Vaillant Couturier -
   Desmoulins : 58 % de pénurie et 54 % de saturation, soit plus de 100 % cumulés). Elle est alors bloquée, ce qui
-  ressemble à un défaut d'équipement et non à une demande forte. Le dashboard le signale dans sa recommandation.
+  ressemble à un défaut d'équipement et non à une demande forte : à vérifier sur place avant d'y envoyer une équipe.
 - Les créneaux de forte tension et les paires de stations proches à rééquilibrer (une manque de vélos, l'autre de
   places) sont détaillés dans le dashboard et dans la requête SPARQL 4 ([`ontologie/requetes_sparql.md`](ontologie/requetes_sparql.md)).
 
