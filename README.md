@@ -165,6 +165,10 @@ mémoire, ajouter dans `.env` : `SPARK_DRIVER_MEMORY=4g` et `SPARK_CORES=4`. Les
 
 http://localhost:8501 (disponible une fois la couche gold écrite dans PostgreSQL par le notebook 02).
 
+Le dashboard suit un récit en trois parties (contexte, constat, recommandation) avec 5 KPI décrits dans
+[`docs/kpi.md`](docs/kpi.md). Filtres dans la barre latérale : type de jour, plage d'heures et communes.
+Le profil horaire repère l'heure de pic, et la tournée recommandée se télécharge en CSV (ouvrable dans Excel).
+
 ```bash
 docker compose up -d --build dashboard   # après une modification de app/
 ```
