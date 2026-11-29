@@ -1,6 +1,7 @@
 """Session Spark configurée pour Delta Lake + RustFS (S3A) + PostgreSQL (JDBC)."""
 import os
 import sys
+from pathlib import Path
 
 from pyspark.sql import SparkSession
 
@@ -30,10 +31,19 @@ def get_spark(app_name: str = "velib") -> SparkSession:
     # Les workers Python doivent utiliser le même interpréteur que le notebook (.venv)
     os.environ.setdefault("PYSPARK_PYTHON", sys.executable)
     os.environ.setdefault("PYSPARK_DRIVER_PYTHON", sys.executable)
+
+    # Fichiers temporaires de Spark dans le projet (data/ n'est pas versionné),
+    # pour ne pas dépendre de la place libre du disque système.
+    tmp = Path(__file__).resolve().parents[1] / "data" / "spark_tmp"
+    tmp.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault("SPARK_LOCAL_DIRS", str(tmp))
+
     return (
         SparkSession.builder.appName(app_name)
-        .master("local[*]")
-        .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "4g"))
+        # 2 tâches en parallèle et 2 Go : adapté à un PC de 8 Go de RAM
+        # (augmenter avec SPARK_DRIVER_MEMORY et SPARK_CORES dans .env si le PC le permet)
+        .master(f"local[{os.getenv('SPARK_CORES', '2')}]")
+        .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.sql.shuffle.partitions", "8")
         .config("spark.ui.showConsoleProgress", "false")
         .config("spark.jars.packages", PACKAGES)
@@ -45,6 +55,8 @@ def get_spark(app_name: str = "velib") -> SparkSession:
         .config("spark.hadoop.fs.s3a.path.style.access", "true")
         .config("spark.hadoop.fs.s3a.connection.ssl.enabled", "false")
         .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
+        # Fichiers que S3A prépare avant l'envoi vers RustFS : dans le projet, pas sur C:
+        .config("spark.hadoop.fs.s3a.buffer.dir", str(tmp))
         # Adresse locale explicite : évite les blocages de résolution de nom (Windows, VPN)
         .config("spark.driver.bindAddress", "127.0.0.1")
         .config("spark.driver.host", "127.0.0.1")

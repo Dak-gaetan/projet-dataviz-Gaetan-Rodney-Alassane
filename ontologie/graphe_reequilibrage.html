@@ -1,0 +1,155 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        
+            <script src="lib/bindings/utils.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/dist/vis-network.min.css" integrity="sha512-WgxfT5LWjfszlPHXRmBWHkV2eceiWTOBvrKCNbdgDYTHrT2AeLCGbF4sZlZw3UMN3WtL0tGUoIAKsu8mllg/XA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js" integrity="sha512-LnvoEWDFrqGHlHmDD2101OrLcbsfkrzoSpvtSQtxK3RMnRV0eOkhhBN2dXHKRrUU8p2DGRTk35n4O8nWSVe1mQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+            
+        
+<center>
+<h1></h1>
+</center>
+
+<!-- <link rel="stylesheet" href="../node_modules/vis/dist/vis.min.css" type="text/css" />
+<script type="text/javascript" src="../node_modules/vis/dist/vis.js"> </script>-->
+        <link
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-eOJMYsd53ii+scO/bJGFsiCZc+5NDVN2yr8+0RDqr0Ql0h+rP48ckxlpbzKgwra6"
+          crossorigin="anonymous"
+        />
+        <script
+          src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf"
+          crossorigin="anonymous"
+        ></script>
+
+
+        <center>
+          <h1></h1>
+        </center>
+        <style type="text/css">
+
+             #mynetwork {
+                 width: 100%;
+                 height: 650px;
+                 background-color: #ffffff;
+                 border: 1px solid lightgray;
+                 position: relative;
+                 float: left;
+             }
+
+             
+
+             
+
+             
+        </style>
+    </head>
+
+
+    <body>
+        <div class="card" style="width: 100%">
+            
+            
+            <div id="mynetwork" class="card-body"></div>
+        </div>
+
+        
+        
+
+        <script type="text/javascript">
+
+              // initialize global variables.
+              var edges;
+              var nodes;
+              var allNodes;
+              var allEdges;
+              var nodeColors;
+              var originalNodes;
+              var network;
+              var container;
+              var options, data;
+              var filter = {
+                  item : '',
+                  property : '',
+                  value : []
+              };
+
+              
+
+              
+
+              // This method is responsible for drawing the graph, returns the drawn network
+              function drawGraph() {
+                  var container = document.getElementById('mynetwork');
+
+                  
+
+                  // parsing and collecting nodes and edges from the python
+                  nodes = new vis.DataSet([{"color": "#d62728", "font": {"color": "#222222"}, "id": "Clichy - Place Blanche", "label": "Clichy - Place Blanche", "shape": "dot", "title": "En p\u00e9nurie (74% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Victoire - Chauss\u00e9e d\u0027Antin", "label": "Victoire - Chauss\u00e9e d\u0027Antin", "shape": "dot", "title": "Satur\u00e9e (63% du temps)"}, {"color": "#d62728", "font": {"color": "#222222"}, "id": "Raspail - Bac", "label": "Raspail - Bac", "shape": "dot", "title": "En p\u00e9nurie (52% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Beaux-Arts - Bonaparte", "label": "Beaux-Arts - Bonaparte", "shape": "dot", "title": "Satur\u00e9e (77% du temps)"}, {"color": "#d62728", "font": {"color": "#222222"}, "id": "Place des Abbesses", "label": "Place des Abbesses", "shape": "dot", "title": "En p\u00e9nurie (60% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Victoire - Laffitte", "label": "Victoire - Laffitte", "shape": "dot", "title": "Satur\u00e9e (68% du temps)"}, {"color": "#d62728", "font": {"color": "#222222"}, "id": "Tardieu - Chappe", "label": "Tardieu - Chappe", "shape": "dot", "title": "En p\u00e9nurie (59% du temps)"}, {"color": "#d62728", "font": {"color": "#222222"}, "id": "Jean-Baptiste Pigalle - La Bruyere", "label": "Jean-Baptiste Pigalle - La Bruyere", "shape": "dot", "title": "En p\u00e9nurie (63% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Alger - Rivoli", "label": "Alger - Rivoli", "shape": "dot", "title": "Satur\u00e9e (66% du temps)"}, {"color": "#d62728", "font": {"color": "#222222"}, "id": "Rougemont - Poissonni\u00e8re", "label": "Rougemont - Poissonni\u00e8re", "shape": "dot", "title": "En p\u00e9nurie (57% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Strasbourg - Saint-Denis", "label": "Strasbourg - Saint-Denis", "shape": "dot", "title": "Satur\u00e9e (64% du temps)"}, {"color": "#1f77b4", "font": {"color": "#222222"}, "id": "Rivoli - Mus\u00e9e du Louvre", "label": "Rivoli - Mus\u00e9e du Louvre", "shape": "dot", "title": "Satur\u00e9e (62% du temps)"}]);
+                  edges = new vis.DataSet([{"from": "Victoire - Chauss\u00e9e d\u0027Antin", "label": "9 h", "to": "Clichy - Place Blanche"}, {"from": "Beaux-Arts - Bonaparte", "label": "11 h", "to": "Raspail - Bac"}, {"from": "Victoire - Laffitte", "label": "11 h", "to": "Place des Abbesses"}, {"from": "Victoire - Laffitte", "label": "11 h", "to": "Tardieu - Chappe"}, {"from": "Victoire - Chauss\u00e9e d\u0027Antin", "label": "9 h", "to": "Jean-Baptiste Pigalle - La Bruyere"}, {"from": "Alger - Rivoli", "label": "14 h", "to": "Raspail - Bac"}, {"from": "Strasbourg - Saint-Denis", "label": "21 h", "to": "Rougemont - Poissonni\u00e8re"}, {"from": "Rivoli - Mus\u00e9e du Louvre", "label": "11 h", "to": "Raspail - Bac"}]);
+
+                  nodeColors = {};
+                  allNodes = nodes.get({ returnType: "Object" });
+                  for (nodeId in allNodes) {
+                    nodeColors[nodeId] = allNodes[nodeId].color;
+                  }
+                  allEdges = edges.get({ returnType: "Object" });
+                  // adding nodes and edges to the graph
+                  data = {nodes: nodes, edges: edges};
+
+                  var options = {
+    "configure": {
+        "enabled": false
+    },
+    "edges": {
+        "color": {
+            "inherit": true
+        },
+        "smooth": {
+            "enabled": true,
+            "type": "dynamic"
+        }
+    },
+    "interaction": {
+        "dragNodes": true,
+        "hideEdgesOnDrag": false,
+        "hideNodesOnDrag": false
+    },
+    "physics": {
+        "enabled": true,
+        "stabilization": {
+            "enabled": true,
+            "fit": true,
+            "iterations": 1000,
+            "onlyDynamicEdges": false,
+            "updateInterval": 50
+        }
+    }
+};
+
+                  
+
+
+                  
+
+                  network = new vis.Network(container, data, options);
+
+                  
+
+                  
+
+                  
+
+
+                  
+
+                  return network;
+
+              }
+              drawGraph();
+        </script>
+    </body>
+</html>
