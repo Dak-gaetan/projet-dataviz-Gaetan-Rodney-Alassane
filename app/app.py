@@ -166,6 +166,10 @@ for jt, coul, dash in (("semaine", COUL_PENURIE, "solid"), ("week-end", COUL_NEU
         fig.add_annotation(x=d["heure"].iloc[-1], y=d["taux_penurie"].iloc[-1], text=jt.capitalize(),
                            showarrow=False, xanchor="left", font=dict(color=coul))
 fig.add_vrect(x0=h_min - 0.5, x1=h_max + 0.5, fillcolor="#000000", opacity=0.04, line_width=0)
+# Repère de l'heure la plus tendue (KPI 4) : le lecteur voit tout de suite quand intervenir
+fig.add_vline(x=int(h_pic["heure"]), line_dash="dot", line_color=COUL_PENURIE,
+              annotation_text=f"Pic : {int(h_pic['heure'])} h", annotation_position="top",
+              annotation_font_color=COUL_PENURIE)
 fig.update_layout(height=340, margin=dict(l=10, r=70, t=10, b=10), showlegend=False,
                   xaxis=dict(title="Heure (Paris)", dtick=2), yaxis=dict(title="Part du temps sans vélo", tickformat=".0%",
                                                                           rangemode="tozero"),
@@ -262,4 +266,11 @@ else:
                  column_config={"Saturation": st.column_config.NumberColumn(format="percent"),
                                 "Pénurie": st.column_config.NumberColumn(format="percent"),
                                 "Heure": st.column_config.NumberColumn(format="%d h")})
+    # Export de la tournée : le responsable peut l'envoyer directement à ses équipes (ouvrable dans Excel)
+    st.download_button(
+        "Télécharger la tournée (CSV)",
+        data=out.to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"),
+        file_name=f"tournee_velib_{type_jour}_{h_min}h-{h_max}h.csv",
+        mime="text/csv",
+    )
 st.caption("Ces paires sont aussi obtenues par la requête SPARQL 4 du notebook 03.")
